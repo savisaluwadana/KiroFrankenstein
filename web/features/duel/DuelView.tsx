@@ -10,6 +10,7 @@
  */
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BookOpen } from "lucide-react";
 import {
   ApiError,
   advanceDuel,
@@ -491,6 +492,13 @@ export function DuelView({ duelId }: DuelViewProps) {
           <span className="text-xs text-ivory-dim" aria-live="polite" data-testid="syncing-indicator">
             {syncing ? "Updating…" : ""}
           </span>
+          <Link
+            href="/docs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] border border-edge px-3 text-sm text-ivory-dim hover:text-ivory"
+          >
+            <BookOpen aria-hidden size={15} strokeWidth={1.75} />
+            Docs
+          </Link>
           <EngineeringToggle />
         </div>
       </header>

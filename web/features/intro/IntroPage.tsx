@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { DISCLAIMER_SHORT } from "@/lib/glossary";
 import { DuskIllustration } from "./DuskIllustration";
 
@@ -35,13 +35,20 @@ export function IntroPage() {
         <p className="intro-premise max-w-xl text-lg text-ivory">
           Run a warehouse through Black Friday week. When things go wrong, rewind and try a different future.
         </p>
-        <div className="intro-cta mt-2">
+        <div className="intro-cta mt-2 flex flex-wrap items-center gap-3">
           <Link
             href="/briefing"
             className="inline-flex min-h-12 items-center gap-2 rounded-[4px] bg-amber px-6 text-base font-medium text-ink transition-colors duration-200 ease-out hover:bg-amber-hot"
           >
             Begin your shift
             <ArrowRight aria-hidden size={18} strokeWidth={1.75} />
+          </Link>
+          <Link
+            href="/docs"
+            className="inline-flex min-h-12 items-center gap-2 rounded-[4px] border border-edge bg-ink/80 px-5 text-base text-ivory transition-colors duration-200 ease-out hover:border-amber hover:text-amber-hot"
+          >
+            <BookOpen aria-hidden size={17} strokeWidth={1.75} />
+            Documentation
           </Link>
         </div>
       </div>

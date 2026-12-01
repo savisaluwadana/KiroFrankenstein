@@ -86,11 +86,14 @@ export function BriefingPage() {
 
         <ChallengeAi />
 
-        <p className="mt-6 text-sm">
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <Link href="/setup" className="inline-flex min-h-11 items-center text-ivory-dim underline hover:text-amber-hot">
             Customize the business
           </Link>
-        </p>
+          <Link href="/docs" className="inline-flex min-h-11 items-center text-ivory-dim underline hover:text-amber-hot">
+            Read the documentation
+          </Link>
+        </div>
 
         <p className="mt-8 text-sm text-ivory-dim" data-testid="disclaimer">
           {DISCLAIMER_FULL}
