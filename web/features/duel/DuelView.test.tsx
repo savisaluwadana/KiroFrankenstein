@@ -462,4 +462,19 @@ describe("DuelView", () => {
     });
     expect(screen.getByTestId("llm-usage").textContent).toContain("calls made 3, remaining 37");
   });
+
+  it("shows an inline turn banner while waiting on the human and never sends a 409 advance on Skip to next surprise", async () => {
+    const user = userEvent.setup();
+    const calls = await openDuel({ waitingOn: "human" });
+    const banner = await screen.findByTestId("duel-turn-banner");
+    expect(banner.textContent).toContain("Your turn at");
+
+    await user.click(screen.getByRole("button", { name: /Skip to next surprise/ }));
+    expect(calls.some((c) => c.path === "/duels/d1/advance")).toBe(false);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    await user.click(within(banner).getByRole("button", { name: "End turn & advance" }));
+    await waitFor(() => expect(calls.some((c) => c.path === "/duels/d1/decision-window/end")).toBe(true));
+    usePlaybackStore.getState().pause();
+  });
 });

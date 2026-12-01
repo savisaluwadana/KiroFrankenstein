@@ -100,7 +100,7 @@ export function ChallengeAi() {
         type="button"
         onClick={() => void start()}
         disabled={busy || (needsCode && accessCode.trim() === "")}
-        className="inline-flex min-h-12 items-center rounded-[4px] border border-edge px-6 text-base hover:border-amber hover:text-amber-hot disabled:opacity-60"
+        className="inline-flex min-h-12 items-center rounded-[6px] border border-edge bg-surface px-6 text-base font-medium text-ivory transition-all duration-150 hover:border-amber hover:bg-amber/15 hover:text-amber-hot active:scale-[0.99] disabled:opacity-60"
       >
         {busy ? "Starting…" : "Challenge the AI manager"}
       </button>

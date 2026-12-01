@@ -232,6 +232,17 @@ describe("playback controller", () => {
     expect(t.studio.getState().branches[0]?.headTick).toBe(5);
     expect(t.studio.getState().framesByBranch[BRANCH]?.[5]).toBeDefined();
   });
+
+  it("pauses cleanly for a decision window without surfacing an error on duel-window-open", async () => {
+    const windowOpen = new ApiError({ status: 409, type: "duel-window-open", title: "Duel is waiting for the human manager" });
+    const t = setup({ head: 0, loaded: [0, 0], selected: 0 });
+    t.playback.getState().setAdvancer(async () => Promise.reject(windowOpen));
+    await t.playback.getState().fastForwardToDisruptionOnset();
+    expect(t.playback.getState().playing).toBe(false);
+    expect(t.playback.getState().pauseReason).toBe("decision_window");
+    expect(t.studio.getState().openWindowTick).toBe(0);
+    expect(t.studio.getState().error).toBeNull();
+  });
 });
 
 describe("progress stream watching", () => {

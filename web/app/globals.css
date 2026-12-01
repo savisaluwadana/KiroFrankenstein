@@ -1,20 +1,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* "Dusk shift" palette (docs/ux-redesign.md section 2). */
+/* "Kiroween Nocturnal Amethyst" palette across all views. */
 :root {
-  --ink: #17161a;
-  --surface: #201f24;
-  --raised: #2a292f;
-  --hairline: #4a4750;
-  --edge: #7a7680;
-  --ivory: #f3ede0;
-  --ivory-dim: #b9b2a3;
-  --amber: #e8a33d;
-  --amber-hot: #f5b954;
-  --clay: #ee7b63;
-  --sage: #9cc48a;
-  --radius: 4px;
+  --ink: #110e18;
+  --surface: #1a1526;
+  --raised: #241d35;
+  --hairline: #3d3158;
+  --edge: #6f5b99;
+  --ivory: #f5f0ff;
+  --ivory-dim: #bdb2d6;
+  --amber: #c084fc;
+  --amber-hot: #d8b4fe;
+  --clay: #f47265;
+  --sage: #86efac;
+  --radius: 6px;
 }
 
 @theme inline {
@@ -33,16 +33,19 @@
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-eng), ui-monospace, Menlo, monospace;
   --radius-sm: var(--radius);
-  --radius-md: 8px;
-  --radius-lg: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
 }
 
 html {
   background: var(--ink);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--ink);
+  background-color: var(--ink);
+  background-image: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(168, 85, 247, 0.16), transparent 70%);
+  background-attachment: fixed;
   color: var(--ivory);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.9375rem;
@@ -50,8 +53,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+select:not(:disabled),
+a[href] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
 :focus-visible {
-  outline: 2px solid var(--ivory);
+  outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
 
@@ -85,24 +100,40 @@ body {
   }
 }
 
+@keyframes mote-pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-8px);
+  }
+}
+
 .intro-drift {
   animation: dusk-drift 40s linear infinite;
+}
+.intro-mote {
+  animation: mote-pulse 5.5s ease-in-out infinite;
 }
 .intro-sky {
   animation: fade-in 600ms ease-out both;
 }
 .intro-title {
-  animation: rise-in 800ms ease-out 600ms both;
+  animation: rise-in 800ms ease-out 400ms both;
 }
 .intro-premise {
-  animation: rise-in 600ms ease-out 1400ms both;
+  animation: rise-in 600ms ease-out 900ms both;
 }
 .intro-cta {
-  animation: fade-in 400ms ease-out 2000ms both;
+  animation: fade-in 400ms ease-out 1300ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .intro-drift,
+  .intro-mote,
   .intro-sky,
   .intro-title,
   .intro-premise,

@@ -38,16 +38,16 @@ export function DocsShell({ children }: { children: ReactNode }) {
           <nav aria-label="Application shortcuts" className="flex flex-wrap items-center gap-2">
             <Link
               href="/setup"
-              className="inline-flex min-h-11 items-center rounded-[4px] border border-hairline px-3 text-sm text-ivory-dim hover:border-edge hover:text-ivory"
+              className="inline-flex min-h-11 items-center rounded-[6px] border border-edge/70 bg-surface px-3.5 text-sm font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
             >
               Customize business
             </Link>
             <Link
               href="/briefing"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] bg-amber px-4 text-sm font-medium text-ink transition-colors duration-200 ease-out hover:bg-amber-hot"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] bg-amber px-4 text-sm font-semibold text-ink shadow-[0_0_20px_rgba(192,132,252,0.32)] transition-all duration-200 ease-out hover:bg-amber-hot"
             >
               Begin shift
-              <ArrowRight aria-hidden size={15} strokeWidth={1.75} />
+              <ArrowRight aria-hidden size={15} strokeWidth={2} />
             </Link>
           </nav>
         </div>
@@ -111,9 +111,13 @@ export function DocsShell({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <div className="rounded-[8px] border border-hairline bg-surface p-4 text-xs text-ivory-dim">
+            <div className="rounded-[10px] border border-hairline bg-surface p-4 text-xs text-ivory-dim">
               <p className="font-semibold uppercase tracking-wider text-ivory">System Snapshot</p>
               <dl className="mt-2.5 space-y-2">
+                <div className="flex justify-between gap-2">
+                  <dt>Author</dt>
+                  <dd className="font-medium text-ivory">Savi Saluwadana</dd>
+                </div>
                 <div className="flex justify-between gap-2">
                   <dt>Category</dt>
                   <dd className="font-medium text-amber">Frankenstein</dd>
@@ -188,9 +192,12 @@ export function DocsShell({ children }: { children: ReactNode }) {
             )}
           </nav>
 
-          <p className="mt-10 border-t border-hairline pt-6 text-xs text-ivory-dim" data-testid="docs-disclaimer">
-            {DISCLAIMER_FULL}
-          </p>
+          <div className="mt-10 space-y-2 border-t border-hairline pt-6 text-xs text-ivory-dim">
+            <p data-testid="docs-disclaimer">{DISCLAIMER_FULL}</p>
+            <p>
+              Designed, architected &amp; built by <strong className="font-medium text-ivory">Savi Saluwadana</strong> for Kiroween 2026 (Frankenstein). © 2026 Savi Saluwadana · Licensed under MIT (attribution required).
+            </p>
+          </div>
         </main>
 
         {/* Right on-this-page rail */}

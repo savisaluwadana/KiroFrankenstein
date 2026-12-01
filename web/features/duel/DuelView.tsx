@@ -9,7 +9,7 @@
  * sides together. Moves go to the Duel endpoints, never the Branch endpoints.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen } from "lucide-react";
 import {
   ApiError,
@@ -176,7 +176,17 @@ export function DuelView({ duelId }: DuelViewProps) {
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<RailTab>("move");
   const [phoneSide, setPhoneSide] = useState<"human" | "ai">("human");
+  const [endingTurn, setEndingTurn] = useState(false);
+  const moveRailRef = useRef<HTMLElement | null>(null);
   const phone = useIsPhone();
+
+  const focusMovePanel = useCallback(() => {
+    setTab("move");
+    const el = moveRailRef.current;
+    if (el !== null && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, []);
 
   const engineering = useUiStore((s) => s.engineering);
   const engineMismatch = useStudioStore((s) => s.engineMismatch);
@@ -222,24 +232,33 @@ export function DuelView({ duelId }: DuelViewProps) {
         playback.resetForWorld();
         // Both sides advance together through the Duel endpoint; the Branch endpoint answers 409 for a duel Branch.
         playback.setAdvancer(async (_branchId, body): Promise<AdvanceResult> => {
-          const r = await advanceDuel(duelId, body);
-          const s = useStudioStore.getState();
-          if (r.ai !== undefined) {
-            s.addFrames(ab.id, r.ai.frames);
-            s.setBranchHead(ab.id, r.ai.headTick);
+          if (useStudioStore.getState().openWindowTick === body.expectedHeadTick) {
+            focusMovePanel();
+            throw new ApiError({ status: 409, type: "duel-window-open", title: "Paused for your move" });
           }
-          setStatus(r.status);
-          return (
-            r.human ?? {
-              headTick: r.headTick,
-              stateHash: "",
-              paused: r.paused,
-              windowReasons: r.windowReasons,
-              frames: [],
-              currency: r.currency,
-              disclaimer: r.disclaimer,
+          try {
+            const r = await advanceDuel(duelId, body);
+            const s = useStudioStore.getState();
+            if (r.ai !== undefined) {
+              s.addFrames(ab.id, r.ai.frames);
+              s.setBranchHead(ab.id, r.ai.headTick);
             }
-          );
+            setStatus(r.status);
+            return (
+              r.human ?? {
+                headTick: r.headTick,
+                stateHash: "",
+                paused: r.paused,
+                windowReasons: r.windowReasons,
+                frames: [],
+                currency: r.currency,
+                disclaimer: r.disclaimer,
+              }
+            );
+          } catch (err) {
+            if (err instanceof ApiError && err.type === "duel-window-open") focusMovePanel();
+            throw err;
+          }
         });
         await Promise.all([ensureFrames(hb.id, shared), ensureFrames(ab.id, shared)]);
         if (cancelled) return;
@@ -261,7 +280,7 @@ export function DuelView({ duelId }: DuelViewProps) {
       usePlaybackStore.getState().setAdvancer(null);
       useStudioStore.getState().reset();
     };
-  }, [duelId, attempt]);
+  }, [duelId, attempt, focusMovePanel]);
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -522,8 +541,8 @@ export function DuelView({ duelId }: DuelViewProps) {
         <EngineVersionBanner storedVersion={world.engineVersion} engineering={engineering} />
       ) : null}
 
-      <div className="grid flex-1 grid-cols-1 gap-3 min-[1600px]:grid-cols-[minmax(0,1fr)_22.5rem]">
-        <div className="flex min-w-0 flex-col gap-3 min-[1600px]:col-start-1 min-[1600px]:row-start-1">
+      <div className="grid flex-1 grid-cols-1 gap-3 min-[1180px]:grid-cols-[minmax(0,1fr)_23.5rem]">
+        <div className="flex min-w-0 flex-col gap-3 min-[1180px]:col-start-1 min-[1180px]:row-start-1">
           {phone ? (
             <RealitySwitcher
               label="Which business to show"
@@ -533,24 +552,63 @@ export function DuelView({ duelId }: DuelViewProps) {
               items={sides.map((s) => ({ id: s.id, label: s.label, laneIndex: s.lane }))}
             />
           ) : null}
-          <div className="grid grid-cols-1 gap-3 min-[1360px]:grid-cols-2" data-testid="duel-panes">
+          <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2" data-testid="duel-panes">
             {phone ? paneFor(phoneSide === "ai" ? (sides[1] as (typeof sides)[number]) : (sides[0] as (typeof sides)[number])) : sides.map(paneFor)}
           </div>
 
           <div className="space-y-2">
-            <PlaybackControls readOnly={mismatch} />
+            {waiting && !mismatch && !status.finished ? (
+              <div
+                data-testid="duel-turn-banner"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-amber/70 bg-raised px-3.5 py-2.5 text-sm shadow-[0_0_24px_rgba(192,132,252,0.14)]"
+              >
+                <span className="text-ivory">
+                  Your turn at <strong className="font-semibold text-amber">{formatSimTime(humanBranch.headTick, startClock)}</strong> — review your moves or end this turn so both businesses advance together.
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={focusMovePanel}
+                    className="min-h-11 rounded-[6px] border border-edge bg-surface px-3.5 text-sm font-medium text-ivory transition-colors hover:border-amber hover:text-amber-hot"
+                  >
+                    Review your move
+                  </button>
+                  <button
+                    type="button"
+                    disabled={endingTurn}
+                    onClick={() => {
+                      if (endingTurn) return;
+                      setEndingTurn(true);
+                      useStudioStore.getState().setError(null);
+                      endDuelWindow(duelId, { windowTick: humanBranch.headTick, expectedHeadTick: humanBranch.headTick })
+                        .then(() => onWindowEnded())
+                        .catch((e: unknown) => useStudioStore.getState().setError(messageOf(e)))
+                        .finally(() => setEndingTurn(false));
+                    }}
+                    className="min-h-11 rounded-[6px] bg-amber px-4 text-sm font-semibold text-ink shadow-[0_0_16px_rgba(192,132,252,0.28)] transition-all duration-150 hover:bg-amber-hot disabled:opacity-60"
+                  >
+                    {endingTurn ? "Advancing…" : "End turn & advance"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            <PlaybackControls readOnly={mismatch} waitingForTurn={canAct} onJumpToMove={focusMovePanel} />
             <ConnectedTimeline inputs={timelineInputs} startClock={startClock} engineering={engineering} />
           </div>
 
         </div>
 
-        <aside aria-label="Your move and what happened" className="rounded-[8px] border border-hairline bg-raised min-[1600px]:sticky min-[1600px]:top-3 min-[1600px]:col-start-2 min-[1600px]:row-span-2 min-[1600px]:row-start-1 min-[1600px]:self-start">
+        <aside
+          ref={moveRailRef}
+          aria-label="Your move and what happened"
+          className="rounded-[10px] border border-hairline bg-raised min-[1180px]:sticky min-[1180px]:top-3 min-[1180px]:col-start-2 min-[1180px]:row-span-2 min-[1180px]:row-start-1 min-[1180px]:self-start"
+        >
           <div className="flex flex-wrap items-center gap-1 p-2" role="tablist" aria-label="Rail">
             {tabBtn("move", TERMS.yourMove)}
             {tabBtn("happened", "What happened")}
             {tabBtn("model", TERMS.assumptions)}
           </div>
-          <div className="space-y-4 overflow-y-auto p-3 pt-1 min-[1600px]:max-h-[40rem]">
+          <div className="space-y-4 overflow-y-auto p-3 pt-1 min-[1180px]:max-h-[42rem]">
             {tab === "move" ? (
               <div className="space-y-4" role="tabpanel" aria-label={TERMS.yourMove}>
                 <AiStatus waiting={waiting} decidedCount={shownDecisions.length} />
@@ -636,7 +694,7 @@ export function DuelView({ duelId }: DuelViewProps) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-3 min-[1600px]:col-start-1 min-[1600px]:row-start-2">
+        <div className="flex min-w-0 flex-col gap-3 min-[1180px]:col-start-1 min-[1180px]:row-start-2">
           {score !== null ? (
             <Scoreboard score={score} startClock={startClock} onOpenAssumptions={() => setTab("model")} />
           ) : (
@@ -666,8 +724,9 @@ export function DuelView({ duelId }: DuelViewProps) {
         </div>
       </div>
 
-      <footer className="text-xs text-ivory-dim">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline/50 pt-2 text-xs text-ivory-dim">
         <p data-testid="world-disclaimer">{DISCLAIMER_FULL}</p>
+        <span>© 2026 Savi Saluwadana</span>
       </footer>
     </main>
   );

@@ -38,20 +38,20 @@ export function ForkSequence({ state, onDone }: { state: ForkSequenceState; onDo
     >
       <svg aria-hidden="true" viewBox="0 0 640 140" className="w-full max-w-xl">
         <g className={cls("fork-trunk")}>
-          <path d="M24 70 H320" fill="none" stroke="#F3EDE0" strokeWidth="4" strokeLinecap="round" />
-          <text x="24" y="52" fill="#B9B2A3" fontSize="13" fontFamily="sans-serif">
+          <path d="M24 70 H320" fill="none" stroke="#F5F0FF" strokeWidth="4" strokeLinecap="round" />
+          <text x="24" y="52" fill="#BDB2D6" fontSize="13" fontFamily="sans-serif">
             Shared history
           </text>
         </g>
         <g className={cls("fork-lanes")} style={origin}>
-          <path d="M320 70 C380 70 400 38 460 38 H616" fill="none" stroke="#F3EDE0" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          <path d="M320 70 C380 70 400 102 460 102 H616" fill="none" stroke="#E8A33D" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 6" vectorEffect="non-scaling-stroke" />
+          <path d="M320 70 C380 70 400 38 460 38 H616" fill="none" stroke="#F5F0FF" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d="M320 70 C380 70 400 102 460 102 H616" fill="none" stroke="#C084FC" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 6" vectorEffect="non-scaling-stroke" />
         </g>
         <g className={cls("fork-labels")}>
-          <text x="616" y="26" textAnchor="end" fill="#F3EDE0" fontSize="14" fontFamily="sans-serif">
+          <text x="616" y="26" textAnchor="end" fill="#F5F0FF" fontSize="14" fontFamily="sans-serif">
             {TERMS.originalPath}
           </text>
-          <text x="616" y="128" textAnchor="end" fill="#E8A33D" fontSize="14" fontFamily="sans-serif">
+          <text x="616" y="128" textAnchor="end" fill="#C084FC" fontSize="14" fontFamily="sans-serif">
             {TERMS.alternative}
           </text>
         </g>

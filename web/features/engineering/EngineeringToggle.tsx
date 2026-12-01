@@ -17,8 +17,10 @@ export function EngineeringToggle() {
       aria-pressed={engineering}
       onClick={toggle}
       title="Engineering Mode shows raw technical detail"
-      className={`inline-flex min-h-11 items-center gap-2 rounded-[4px] border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3EDE0] ${
-        engineering ? "border-[#E8A33D] text-[#E8A33D]" : "border-[#7A7680] text-[#B9B2A3] hover:text-[#F3EDE0]"
+      className={`inline-flex min-h-11 items-center gap-2 rounded-[6px] border px-3.5 text-sm font-medium transition-all ${
+        engineering
+          ? "border-amber bg-amber/15 text-amber shadow-[0_0_16px_rgba(192,132,252,0.22)]"
+          : "border-edge bg-surface/80 text-ivory-dim hover:border-amber/70 hover:text-ivory"
       }`}
     >
       <Wrench aria-hidden size={16} strokeWidth={1.75} />

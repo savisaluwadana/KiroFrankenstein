@@ -142,7 +142,7 @@ export function BranchTree({ branches, activeBranchId, onSelect, onCompare, star
             type="button"
             disabled={known.length !== 2}
             onClick={compare}
-            className="min-h-11 rounded-[4px] border border-[#E8A33D] px-3 text-[#E8A33D] disabled:opacity-50"
+            className="min-h-11 rounded-[6px] border border-amber bg-amber/15 px-3 font-medium text-amber disabled:opacity-50"
           >
             Compare these two
           </button>

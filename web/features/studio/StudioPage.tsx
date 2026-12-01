@@ -399,6 +399,18 @@ export function StudioPage({ worldId, branchId }: StudioPageProps) {
     requestAnimationFrame(() => document.getElementById("explore-future")?.focus());
   }, []);
 
+  const focusMovesRail = useCallback(() => {
+    setLedger(null);
+    setTab("moves");
+    setSheetOpen(true);
+    requestAnimationFrame(() => {
+      const el = document.getElementById("rail-content");
+      if (el !== null && typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  }, []);
+
   // F jumps to "Explore another future" (it never forks by itself).
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
@@ -837,7 +849,7 @@ export function StudioPage({ worldId, branchId }: StudioPageProps) {
 
       <div className="space-y-2">
         <ExploreHint show={!mismatch && windowOpenHere && !hintDismissed} onShowMe={focusExplore} onDismiss={dismissHint} className="max-[768px]:hidden" />
-        <PlaybackControls readOnly={mismatch} />
+        <PlaybackControls readOnly={mismatch} waitingForTurn={canAct} onJumpToMove={focusMovesRail} />
         <ConnectedTimeline
           inputs={inputs}
           startClock={startClock}
@@ -865,11 +877,14 @@ export function StudioPage({ worldId, branchId }: StudioPageProps) {
         />
       ) : null}
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-ivory-dim">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline/50 pt-2 text-xs text-ivory-dim">
         <p data-testid="world-disclaimer">{DISCLAIMER_FULL}</p>
-        <button type="button" onClick={openModelTab} className="min-h-11 underline">
-          {TERMS.assumptions}
-        </button>
+        <div className="flex flex-wrap items-center gap-4">
+          <span>© 2026 Savi Saluwadana</span>
+          <button type="button" onClick={openModelTab} className="min-h-11 text-amber underline hover:text-amber-hot">
+            {TERMS.assumptions}
+          </button>
+        </div>
       </footer>
     </main>
   );

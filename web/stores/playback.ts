@@ -218,6 +218,11 @@ export function createPlaybackStore(deps: Partial<PlaybackDeps> = {}) {
           }
           return null;
         }
+        if (e instanceof ApiError && e.type === "duel-window-open") {
+          studio.getState().setOpenWindowTick(c.head);
+          pauseWith("decision_window");
+          return null;
+        }
         fail(e);
         return null;
       } finally {

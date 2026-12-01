@@ -15,10 +15,10 @@ export interface Lane {
 }
 
 const LANES: readonly Lane[] = [
-  { color: "#F3EDE0", dash: "", patternName: "solid" },
-  { color: "#E8A33D", dash: "8 5", patternName: "dashed" },
-  { color: "#9CC48A", dash: "2 5", patternName: "dotted" },
-  { color: "#EE7B63", dash: "10 4 2 4", patternName: "dash-dot" },
+  { color: "#F5F0FF", dash: "", patternName: "solid" },
+  { color: "#C084FC", dash: "8 5", patternName: "dashed" },
+  { color: "#86EFAC", dash: "2 5", patternName: "dotted" },
+  { color: "#F59E0B", dash: "10 4 2 4", patternName: "dash-dot" },
 ];
 
 /** Lane for the reality at `index` in `orderBranches` order; cycles after four. */

@@ -29,8 +29,8 @@ export function BriefingPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-12">
-      <article className="rounded-lg bg-raised p-6 sm:p-10">
-        <p className="text-sm uppercase tracking-wide text-ivory-dim">Your business</p>
+      <article className="rounded-[12px] border border-hairline bg-raised/95 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] backdrop-blur-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-amber">Your business · Kiroween Edition</p>
         <h1 className="mt-2 font-display text-4xl font-semibold leading-[1.15]">Black Friday Meltdown</h1>
         <p className="mt-4 text-lg">
           You run a small online electronics store and its one warehouse. You sell headphones, chargers, speakers and
@@ -73,7 +73,7 @@ export function BriefingPage() {
             type="button"
             onClick={() => void quickStart()}
             disabled={busy}
-            className="min-h-12 rounded-[4px] bg-amber px-6 text-base font-medium text-ink transition-colors duration-200 ease-out hover:bg-amber-hot disabled:opacity-60"
+            className="min-h-12 rounded-[6px] bg-amber px-7 text-base font-semibold text-ink shadow-[0_0_24px_rgba(192,132,252,0.34)] transition-all duration-200 ease-out hover:bg-amber-hot active:scale-[0.99] disabled:opacity-60"
           >
             {busy ? "Starting…" : "Start Black Friday demo"}
           </button>
@@ -97,6 +97,9 @@ export function BriefingPage() {
 
         <p className="mt-8 text-sm text-ivory-dim" data-testid="disclaimer">
           {DISCLAIMER_FULL}
+        </p>
+        <p className="mt-3 border-t border-hairline/70 pt-3 text-xs text-ivory-dim">
+          Created by <strong className="font-medium text-ivory">Savi Saluwadana</strong> · © 2026 MIT License
         </p>
       </article>
     </main>

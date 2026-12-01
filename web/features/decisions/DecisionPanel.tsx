@@ -110,11 +110,14 @@ const QTY_STEP = 10;
 const MAX_QTY = 9_999_999;
 
 const field =
-  "min-h-11 rounded-[4px] border border-hairline bg-ink px-2 text-sm text-ivory tabular-nums focus-visible:outline-2";
+  "min-h-11 rounded-[6px] border border-edge/70 bg-ink px-2.5 text-sm text-ivory tabular-nums transition-colors hover:border-amber focus-visible:outline-2";
 const button =
-  "inline-flex min-h-11 items-center justify-center rounded-[4px] border border-hairline bg-surface px-3 text-sm text-ivory transition-colors duration-150 ease-out hover:border-amber disabled:opacity-40 motion-reduce:transition-none";
-const primary = `${button} border-amber text-amber`;
-const card = "space-y-3 rounded-[8px] border border-hairline bg-surface p-3";
+  "inline-flex min-h-11 items-center justify-center rounded-[6px] border border-edge bg-raised px-3.5 text-sm font-medium text-ivory transition-all duration-150 ease-out hover:border-amber hover:bg-amber/15 hover:text-amber-hot active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none";
+const primary =
+  "inline-flex min-h-11 items-center justify-center rounded-[6px] bg-amber px-4 text-sm font-semibold text-ink shadow-[0_0_16px_rgba(192,132,252,0.28)] transition-all duration-150 ease-out hover:bg-amber-hot active:scale-[0.98] disabled:border disabled:border-hairline disabled:bg-surface disabled:text-ivory-dim disabled:shadow-none disabled:opacity-50 motion-reduce:transition-none";
+const continueBtn =
+  "inline-flex min-h-11 items-center justify-center rounded-[6px] border border-amber bg-amber/15 px-4 text-sm font-semibold text-ivory transition-all duration-150 ease-out hover:bg-amber hover:text-ink active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none";
+const card = "scroll-mt-4 space-y-3 rounded-[10px] border border-hairline bg-surface/95 p-3.5 shadow-sm";
 
 /** Parses a small whole number ("0", "12"); null for anything else. */
 function parseSmallInt(input: string): number | null {
@@ -216,8 +219,19 @@ export function DecisionPanel(props: DecisionPanelProps) {
   }
   const orderCardRef = useRef<HTMLElement | null>(null);
   const priceCardRef = useRef<HTMLElement | null>(null);
+  const rushCardRef = useRef<HTMLElement | null>(null);
   const overtimeCardRef = useRef<HTMLElement | null>(null);
   const hireCardRef = useRef<HTMLElement | null>(null);
+  const marketingCardRef = useRef<HTMLElement | null>(null);
+
+  function jumpToCard(ref: { current: HTMLElement | null }): void {
+    const el = ref.current;
+    if (el === null) return;
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    el.focus({ preventScroll: true });
+  }
   const prefillNonce = prefill?.nonce;
   const prefillKind = prefill?.kind;
   useEffect(() => {
@@ -447,9 +461,63 @@ export function DecisionPanel(props: DecisionPanelProps) {
           You have <span className="tabular-nums text-ivory" data-testid="obs-cash">{formatMoney(observation.cashCents)}</span>.
           Each move you lock in takes effect an hour from now.
         </p>
-        <p data-testid="obs-budget" className="tabular-nums">
+        <p data-testid="obs-budget" className="tabular-nums text-amber font-medium">
           {TERMS.decisionsRemaining(remaining, total)}
         </p>
+
+        {/* Quick-jump option pills so all 6 options are reachable without scrolling */}
+        <div className="flex flex-wrap gap-1.5 pt-2">
+          <button
+            type="button"
+            onClick={() => jumpToCard(orderCardRef)}
+            className="rounded-full border border-edge/70 bg-surface px-2.5 py-1 text-xs font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
+          >
+            Order
+          </button>
+          <button
+            type="button"
+            onClick={() => jumpToCard(priceCardRef)}
+            className="rounded-full border border-edge/70 bg-surface px-2.5 py-1 text-xs font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
+          >
+            Reprice
+          </button>
+          {expediteFee !== undefined && expediteReduction !== undefined ? (
+            <button
+              type="button"
+              onClick={() => jumpToCard(rushCardRef)}
+              className="rounded-full border border-edge/70 bg-surface px-2.5 py-1 text-xs font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
+            >
+              Rush
+            </button>
+          ) : null}
+          {maxOvertime !== undefined && overtimeWage !== undefined && regularWorkers !== undefined ? (
+            <button
+              type="button"
+              onClick={() => jumpToCard(overtimeCardRef)}
+              className="rounded-full border border-edge/70 bg-surface px-2.5 py-1 text-xs font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
+            >
+              Overtime
+            </button>
+          ) : null}
+          {headroom !== undefined && tempWage !== undefined && onboardingTicks !== undefined ? (
+            <button
+              type="button"
+              onClick={() => jumpToCard(hireCardRef)}
+              className="rounded-full border border-edge/70 bg-surface px-2.5 py-1 text-xs font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
+            >
+              Staff
+            </button>
+          ) : null}
+          {maxMarketing !== undefined ? (
+            <button
+              type="button"
+              onClick={() => jumpToCard(marketingCardRef)}
+              className="rounded-full border border-edge/70 bg-surface px-2.5 py-1 text-xs font-medium text-ivory-dim transition-colors hover:border-amber hover:text-ivory"
+            >
+              Marketing
+            </button>
+          ) : null}
+        </div>
       </header>
 
       {sug !== null && sugOffered ? (
@@ -600,7 +668,7 @@ export function DecisionPanel(props: DecisionPanelProps) {
       </section>
 
       {expediteFee !== undefined && expediteReduction !== undefined ? (
-        <section aria-labelledby="rush-card-title" className={card}>
+        <section ref={rushCardRef} tabIndex={-1} aria-labelledby="rush-card-title" className={card}>
           <h3 id="rush-card-title" className="font-medium">
             Rush a delivery
           </h3>
@@ -692,7 +760,7 @@ export function DecisionPanel(props: DecisionPanelProps) {
       ) : null}
 
       {maxMarketing !== undefined ? (
-        <section aria-labelledby="marketing-card-title" className={card}>
+        <section ref={marketingCardRef} tabIndex={-1} aria-labelledby="marketing-card-title" className={card}>
           <h3 id="marketing-card-title" className="font-medium">
             Marketing push
           </h3>
@@ -740,64 +808,67 @@ export function DecisionPanel(props: DecisionPanelProps) {
         </p>
       )}
 
-      <div>
-        <h3 className="text-ivory-dim">Your moves so far</h3>
-        {pending.length === 0 ? (
-          <p className="text-ivory-dim">Nothing added yet.</p>
-        ) : (
-          <ul className="space-y-2">
-            {pending.map((p) => (
-              <li key={p.key} data-testid="pending-command">
-                <span>{p.text}</span>
-                {p.arrival !== undefined ? <span className="text-ivory-dim">, {p.arrival}</span> : null}
-                {p.rejection !== undefined && (
-                  <span role="alert" className="ml-2 text-clay">
-                    {rejectionMessage(p.rejection.code)}
-                    {engineering ? ` (server: ${p.rejection.code}: ${p.rejection.message})` : ""}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className="ml-2 min-h-11 text-ivory-dim underline"
-                  onClick={() => setPending((list) => list.filter((x) => x.key !== p.key))}
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {sent.length > 0 && (
+      {/* Sticky bottom action bar so Lock in decisions & Continue are always visible without scrolling */}
+      <div className="sticky bottom-0 z-10 -mx-3 -mb-3 space-y-2.5 rounded-b-[8px] border-t border-hairline bg-raised/95 px-3 py-3 shadow-[0_-8px_24px_rgba(17,14,24,0.75)] backdrop-blur-md">
         <div>
-          <h3 className="text-ivory-dim">Locked in</h3>
-          <ul className="space-y-1">
-            {sent.map((s) => (
-              <li key={s.key} data-testid="accepted-command">
-                {s.text}
-                {s.arrival !== undefined ? `, ${s.arrival}` : ""}. Takes effect at{" "}
-                {formatSimTime(s.effectiveTick, startClock)}.
-              </li>
-            ))}
-          </ul>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-ivory-dim">Your moves so far</h3>
+          {pending.length === 0 ? (
+            <p className="mt-0.5 text-xs text-ivory-dim">Nothing added yet — add a move above or click Continue.</p>
+          ) : (
+            <ul className="mt-1 max-h-28 space-y-1.5 overflow-y-auto">
+              {pending.map((p) => (
+                <li key={p.key} data-testid="pending-command" className="text-xs">
+                  <span>{p.text}</span>
+                  {p.arrival !== undefined ? <span className="text-ivory-dim">, {p.arrival}</span> : null}
+                  {p.rejection !== undefined && (
+                    <span role="alert" className="ml-2 text-clay">
+                      {rejectionMessage(p.rejection.code)}
+                      {engineering ? ` (server: ${p.rejection.code}: ${p.rejection.message})` : ""}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="ml-2 min-h-8 text-amber underline hover:text-amber-hot"
+                    onClick={() => setPending((list) => list.filter((x) => x.key !== p.key))}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      )}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={primary}
-          disabled={busy || ended || pending.length === 0}
-          onClick={() => void submit()}
-        >
-          Lock in decisions
-        </button>
-        <button type="button" className={button} disabled={busy || ended} onClick={() => void endWindow()}>
-          Continue
-        </button>
+        {sent.length > 0 && (
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-sage">Locked in</h3>
+            <ul className="mt-0.5 max-h-20 space-y-1 overflow-y-auto text-xs">
+              {sent.map((s) => (
+                <li key={s.key} data-testid="accepted-command">
+                  {s.text}
+                  {s.arrival !== undefined ? `, ${s.arrival}` : ""}. Takes effect at{" "}
+                  {formatSimTime(s.effectiveTick, startClock)}.
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={primary}
+            disabled={busy || ended || pending.length === 0}
+            onClick={() => void submit()}
+          >
+            Lock in decisions
+          </button>
+          <button type="button" className={continueBtn} disabled={busy || ended} onClick={() => void endWindow()}>
+            Continue
+          </button>
+        </div>
+        {ended ? <p className="text-xs text-sage">Done for now. Press Play to carry on.</p> : null}
       </div>
-      {ended ? <p className="text-ivory-dim">Done for now. Press Play to carry on.</p> : null}
     </section>
   );
 }

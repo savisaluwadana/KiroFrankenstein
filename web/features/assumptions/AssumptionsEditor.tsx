@@ -79,7 +79,7 @@ function ControlRow({ control: c, value, onChange, onValidity, serverMessage }: 
             step={c.step}
             value={clamp(c, value)}
             onChange={(e) => commit(Number(e.target.value))}
-            className="h-11 min-w-0 flex-1 accent-[#E8A33D]"
+            className="h-11 min-w-0 flex-1 accent-[#C084FC]"
           />
         ) : null}
         <button
